@@ -69,4 +69,6 @@ INSERT INTO pengaturan (`key`, `value`) VALUES
 ('poin_guru_hadir', '5'),
 ('poin_guru_peduli', '5'),
 ('maks_poin_peduli_per_agenda', '3'),
+('nilai_min', '0'),
+('nilai_max', '100'),
 ('nama_madrasah', 'MTs Al-Asyari');

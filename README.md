@@ -75,7 +75,8 @@ mysql -u root alasyari_system < database/seed.sql
 mysql -u root alasyari_system < database/objects.sql
 ```
 
-`database/grants.sql` dijalankan oleh admin DB (membuat user aplikasi + GRANT/REVOKE):
+`database/objects.sql` sengaja kosong sampai fase P12 (objek SQL skema KBC). `database/grants.sql`
+dijalankan oleh admin DB (membuat user aplikasi + GRANT/REVOKE):
 
 ```bash
 mysql -u root < database/grants.sql
@@ -131,5 +132,6 @@ public/                   front controller
 
 ## Dokumentasi
 
+- Status paritas: `.doc/plan/plan-main.md` (P0–P4 selesai, lanjut P5), detail per fase di `.doc/plan/plan-07-kbc-parity.md`.
 - User guide CodeIgniter: https://www.codeigniter.com/user_guide/index.html
 - Harness internal (tidak di-commit): `skill.md`, `agent.md`, `.doc/`.

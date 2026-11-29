@@ -73,6 +73,8 @@ $routes->group('', ['filter' => ['auth', 'role:admin,guru']], static function ($
     $routes->get('agenda', 'Agenda::index');
     $routes->get('agenda/(:num)', 'Agenda::show/$1');
     $routes->post('poin/(:num)/batal', 'Poin::batalkan/$1');
+    $routes->get('nilai/rekap', 'NilaiHarian::rekap');
+    $routes->get('nilai/siswa/(:num)', 'NilaiHarian::siswa/$1');
 });
 
 $routes->group('', ['filter' => ['auth', 'role:guru']], static function ($routes) {
@@ -83,4 +85,5 @@ $routes->group('', ['filter' => ['auth', 'role:guru']], static function ($routes
     $routes->post('agenda/(:num)', 'Agenda::update/$1');
     $routes->post('agenda/(:num)/absensi', 'Agenda::simpanAbsensi/$1');
     $routes->post('agenda/(:num)/poin', 'Poin::simpan/$1');
+    $routes->post('agenda/(:num)/nilai', 'NilaiHarian::simpan/$1');
 });

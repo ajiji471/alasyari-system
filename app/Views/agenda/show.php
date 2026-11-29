@@ -131,6 +131,77 @@ $statusBadge = ['hadir' => 'badge-hadir', 'alpa' => 'badge-E', 'izin' => 'badge-
         <?php endif ?>
     </div>
 
+    <div class="glass space-y-3 p-2 sm:p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-2">
+            <h2 class="font-display text-lg font-semibold">Nilai harian</h2>
+            <div class="flex flex-wrap items-center gap-3 text-xs text-mist/50">
+                <?php if ($nilaiRata !== null): ?>
+                    <span>Rata-rata pertemuan <span class="font-semibold text-turquoise-200"><?= number_format($nilaiRata, 2, ',', '.') ?></span></span>
+                <?php endif ?>
+                <a href="<?= site_url('nilai/rekap') ?>" class="font-semibold text-turquoise-300 hover:underline">Rekap nilai</a>
+            </div>
+        </div>
+        <p class="px-2 text-xs text-mist/45">Rentang nilai <?= esc(rtrim(rtrim(number_format($nilaiMin, 2, ',', ''), '0'), ',')) ?>–<?= esc(rtrim(rtrim(number_format($nilaiMax, 2, ',', ''), '0'), ',')) ?>. Kosongkan bila tidak ada penilaian.</p>
+
+        <?php if ($owner): ?>
+            <form id="nilai-form" method="post" action="<?= site_url('agenda/' . $agenda['id'] . '/nilai') ?>">
+                <?= csrf_field() ?>
+            </form>
+        <?php endif ?>
+
+        <div class="overflow-x-auto">
+            <table class="data-table min-w-[560px]">
+                <thead>
+                    <tr><th>Siswa</th><th>Nilai</th><th>Catatan</th></tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($siswa as $s): ?>
+                        <?php $n = $nilai[$s['id']] ?? null; ?>
+                        <tr>
+                            <td class="font-medium">
+                                <?php if ($isAdmin): ?>
+                                    <a href="<?= site_url('nilai/siswa/' . $s['id']) ?>" class="text-turquoise-300 hover:underline"><?= esc($s['nama']) ?></a>
+                                <?php else: ?>
+                                    <?= esc($s['nama']) ?>
+                                <?php endif ?>
+                                <span class="ml-2 text-xs text-mist/40"><?= esc($s['nis']) ?></span>
+                            </td>
+                            <td>
+                                <?php if ($owner): ?>
+                                    <input class="field-input w-24 py-1.5" type="number" step="0.01" inputmode="decimal"
+                                           min="<?= esc(rtrim(rtrim(number_format($nilaiMin, 2, '.', ''), '0'), '.')) ?>"
+                                           max="<?= esc(rtrim(rtrim(number_format($nilaiMax, 2, '.', ''), '0'), '.')) ?>"
+                                           form="nilai-form" name="nilai[<?= esc($s['id']) ?>]" value="<?= esc($n === null ? '' : (string) $n['nilai']) ?>"
+                                           aria-label="Nilai <?= esc($s['nama']) ?>" placeholder="—">
+                                <?php else: ?>
+                                    <?= $n === null ? '<span class="text-mist/40">—</span>' : '<span class="font-semibold">' . esc(number_format((float) $n['nilai'], 2, ',', '.')) . '</span>' ?>
+                                <?php endif ?>
+                            </td>
+                            <td>
+                                <?php if ($owner): ?>
+                                    <input class="field-input py-1.5" type="text" maxlength="255" form="nilai-form"
+                                           name="catatan[<?= esc($s['id']) ?>]" value="<?= esc((string) ($n['catatan'] ?? '')) ?>"
+                                           aria-label="Catatan nilai <?= esc($s['nama']) ?>" placeholder="Opsional">
+                                <?php else: ?>
+                                    <span class="text-sm text-mist/70"><?= esc((string) ($n['catatan'] ?? '')) ?: '<span class="text-mist/40">—</span>' ?></span>
+                                <?php endif ?>
+                            </td>
+                        </tr>
+                    <?php endforeach ?>
+                    <?php if ($siswa === []): ?>
+                        <tr><td colspan="3" class="text-center text-mist/50">Belum ada siswa aktif di kelas ini.</td></tr>
+                    <?php endif ?>
+                </tbody>
+            </table>
+        </div>
+
+        <?php if ($owner && $siswa !== []): ?>
+            <div class="px-2 pb-2">
+                <button type="submit" form="nilai-form" class="btn-primary">Simpan nilai</button>
+            </div>
+        <?php endif ?>
+    </div>
+
     <div class="glass overflow-x-auto p-2 sm:p-4">
         <h2 class="px-2 pt-1 font-display text-lg font-semibold">Riwayat poin pertemuan</h2>
         <table class="data-table mt-2 min-w-[560px]">

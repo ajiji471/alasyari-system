@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\ActivityLog;
+use App\Libraries\Penilaian;
 use App\Libraries\Poin;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 
@@ -182,6 +183,11 @@ class Agenda extends BaseController
 
         $maxPeduli = Poin::nilai('maks_poin_peduli_per_agenda');
 
+        $nilaiRows = $db->table('nilai_harian')->where('agenda_id', $id)->get()->getResultArray();
+        $nilaiMap  = array_column($nilaiRows, null, 'siswa_id');
+        $nilaiRata = $nilaiRows === [] ? null : array_sum(array_column($nilaiRows, 'nilai')) / count($nilaiRows);
+        [$nilaiMin, $nilaiMax] = Penilaian::batas();
+
         return view('agenda/show', [
             'title'         => 'Agenda ' . $agenda['pelajaran'],
             'agenda'        => $agenda,
@@ -195,6 +201,10 @@ class Agenda extends BaseController
             'guruHadir'     => Poin::aktif($id, 'guru', (int) $agenda['guru_id'], 'guru_hadir') !== null,
             'peduliDipakai' => Poin::hitungAktif($id, 'guru', (int) $agenda['guru_id'], 'guru_peduli'),
             'peduliMaks'    => $maxPeduli,
+            'nilai'         => $nilaiMap,
+            'nilaiRata'     => $nilaiRata,
+            'nilaiMin'      => $nilaiMin,
+            'nilaiMax'      => $nilaiMax,
         ]);
     }
 

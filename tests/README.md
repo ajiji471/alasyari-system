@@ -1,5 +1,12 @@
 # Running Application Tests
 
+## Proyek ini
+
+- DB test: `alasyari_system_test` lewat grup `tests` di `.env`; buat dari `database/schema.sql` (27 tabel KBC).
+- Tiap tes memuat ulang data dari `tests/_support/fixture.sql` di `setUp()`.
+- Jalankan dari root proyek: `vendor\bin\phpunit` (Windows) atau `vendor/bin/phpunit`.
+- Suite saat ini: 47 tes / 218 assertion (P4). Lihat `.doc/plan/plan-main.md`.
+
 This is the quick-start to CodeIgniter testing. Its intent is to describe what
 it takes to set up your application and get it ready to run unit tests.
 It is not intended to be a full description of the test features that you can
