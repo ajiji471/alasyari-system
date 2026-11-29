@@ -9,6 +9,7 @@ $nav       = [['seg' => 'dashboard', 'href' => '/', 'label' => 'Dashboard', 'ico
 if ($role === 'admin') {
     $nav[] = ['seg' => 'qr-absensi', 'href' => 'qr-absensi', 'label' => 'QR Absensi', 'icon' => 'qr_code_2'];
     $nav[] = ['seg' => 'absensi-guru', 'href' => 'absensi-guru', 'label' => 'Riwayat absensi', 'icon' => 'history'];
+    $nav[] = ['seg' => 'agenda', 'href' => 'agenda', 'label' => 'Agenda kelas', 'icon' => 'event_available'];
     $nav[] = ['seg' => 'users', 'href' => 'users', 'label' => 'Pengguna', 'icon' => 'group'];
     $nav[] = ['seg' => 'guru', 'href' => 'guru', 'label' => 'Guru', 'icon' => 'badge'];
     $nav[] = ['seg' => 'siswa', 'href' => 'siswa', 'label' => 'Siswa', 'icon' => 'school'];
@@ -19,6 +20,7 @@ if ($role === 'admin') {
     $nav[] = ['seg' => 'tahun-ajaran', 'href' => 'tahun-ajaran', 'label' => 'Tahun ajaran', 'icon' => 'event_note'];
     $nav[] = ['seg' => 'pengaturan', 'href' => 'pengaturan', 'label' => 'Pengaturan', 'icon' => 'settings'];
 } elseif ($role === 'guru') {
+    $nav[] = ['seg' => 'agenda', 'href' => 'agenda', 'label' => 'Agenda kelas', 'icon' => 'event_available'];
     $nav[] = ['seg' => 'scan-absensi', 'href' => 'scan-absensi', 'label' => 'Scan absensi', 'icon' => 'qr_code_scanner'];
     $nav[] = ['seg' => 'absensi-guru', 'href' => 'absensi-guru', 'label' => 'Riwayat absensi', 'icon' => 'history'];
 }

@@ -70,9 +70,17 @@ $routes->group('', ['filter' => ['auth', 'role:admin']], static function ($route
 
 $routes->group('', ['filter' => ['auth', 'role:admin,guru']], static function ($routes) {
     $routes->get('absensi-guru', 'AbsensiGuru::riwayat');
+    $routes->get('agenda', 'Agenda::index');
+    $routes->get('agenda/(:num)', 'Agenda::show/$1');
+    $routes->post('poin/(:num)/batal', 'Poin::batalkan/$1');
 });
 
 $routes->group('', ['filter' => ['auth', 'role:guru']], static function ($routes) {
     $routes->get('scan-absensi', 'AbsensiGuru::scan');
     $routes->post('scan-absensi', 'AbsensiGuru::submitScan');
+    $routes->get('agenda/baru', 'Agenda::create');
+    $routes->post('agenda', 'Agenda::store');
+    $routes->post('agenda/(:num)', 'Agenda::update/$1');
+    $routes->post('agenda/(:num)/absensi', 'Agenda::simpanAbsensi/$1');
+    $routes->post('agenda/(:num)/poin', 'Poin::simpan/$1');
 });

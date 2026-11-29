@@ -22,6 +22,7 @@ class MasterAdminTest extends CIUnitTestCase
         parent::setUp();
 
         $this->testDb = \Config\Database::connect();
+        $this->testDb->resetTransStatus();
         $sql      = file_get_contents(ROOTPATH . 'tests/_support/fixture.sql');
         $sql      = preg_replace('/^--.*$/m', '', $sql);
         foreach (array_filter(array_map('trim', explode(';', $sql))) as $stmt) {
