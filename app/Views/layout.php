@@ -5,22 +5,22 @@ $seg       = service('request')->getUri()->getSegment(1) ?: 'dashboard';
 $roleMap   = ['admin' => 'Administrator', 'guru' => 'Guru', 'wali' => 'Wali Murid', 'murid' => 'Murid'];
 $roleLabel = $roleMap[$role] ?? ucfirst((string) $role);
 $today     = date('l, j F Y');
-$nav       = [['seg' => 'dashboard', 'href' => '/', 'label' => 'Dashboard']];
+$nav       = [['seg' => 'dashboard', 'href' => '/', 'label' => 'Dashboard', 'icon' => 'space_dashboard']];
 if ($role === 'admin') {
-    $nav[] = ['seg' => 'qr-absensi', 'href' => 'qr-absensi', 'label' => 'QR Absensi'];
-    $nav[] = ['seg' => 'absensi-guru', 'href' => 'absensi-guru', 'label' => 'Riwayat absensi'];
-    $nav[] = ['seg' => 'users', 'href' => 'users', 'label' => 'Pengguna'];
-    $nav[] = ['seg' => 'guru', 'href' => 'guru', 'label' => 'Guru'];
-    $nav[] = ['seg' => 'siswa', 'href' => 'siswa', 'label' => 'Siswa'];
-    $nav[] = ['seg' => 'wali', 'href' => 'wali', 'label' => 'Wali'];
-    $nav[] = ['seg' => 'kelas', 'href' => 'kelas', 'label' => 'Kelas'];
-    $nav[] = ['seg' => 'pelajaran', 'href' => 'pelajaran', 'label' => 'Pelajaran'];
-    $nav[] = ['seg' => 'jadwal', 'href' => 'jadwal', 'label' => 'Jadwal'];
-    $nav[] = ['seg' => 'tahun-ajaran', 'href' => 'tahun-ajaran', 'label' => 'Tahun ajaran'];
-    $nav[] = ['seg' => 'pengaturan', 'href' => 'pengaturan', 'label' => 'Pengaturan'];
+    $nav[] = ['seg' => 'qr-absensi', 'href' => 'qr-absensi', 'label' => 'QR Absensi', 'icon' => 'qr_code_2'];
+    $nav[] = ['seg' => 'absensi-guru', 'href' => 'absensi-guru', 'label' => 'Riwayat absensi', 'icon' => 'history'];
+    $nav[] = ['seg' => 'users', 'href' => 'users', 'label' => 'Pengguna', 'icon' => 'group'];
+    $nav[] = ['seg' => 'guru', 'href' => 'guru', 'label' => 'Guru', 'icon' => 'badge'];
+    $nav[] = ['seg' => 'siswa', 'href' => 'siswa', 'label' => 'Siswa', 'icon' => 'school'];
+    $nav[] = ['seg' => 'wali', 'href' => 'wali', 'label' => 'Wali', 'icon' => 'family_restroom'];
+    $nav[] = ['seg' => 'kelas', 'href' => 'kelas', 'label' => 'Kelas', 'icon' => 'meeting_room'];
+    $nav[] = ['seg' => 'pelajaran', 'href' => 'pelajaran', 'label' => 'Pelajaran', 'icon' => 'menu_book'];
+    $nav[] = ['seg' => 'jadwal', 'href' => 'jadwal', 'label' => 'Jadwal', 'icon' => 'calendar_month'];
+    $nav[] = ['seg' => 'tahun-ajaran', 'href' => 'tahun-ajaran', 'label' => 'Tahun ajaran', 'icon' => 'event_note'];
+    $nav[] = ['seg' => 'pengaturan', 'href' => 'pengaturan', 'label' => 'Pengaturan', 'icon' => 'settings'];
 } elseif ($role === 'guru') {
-    $nav[] = ['seg' => 'scan-absensi', 'href' => 'scan-absensi', 'label' => 'Scan absensi'];
-    $nav[] = ['seg' => 'absensi-guru', 'href' => 'absensi-guru', 'label' => 'Riwayat absensi'];
+    $nav[] = ['seg' => 'scan-absensi', 'href' => 'scan-absensi', 'label' => 'Scan absensi', 'icon' => 'qr_code_scanner'];
+    $nav[] = ['seg' => 'absensi-guru', 'href' => 'absensi-guru', 'label' => 'Riwayat absensi', 'icon' => 'history'];
 }
 $initial = strtoupper(substr((string) session()->get('username'), 0, 1));
 ?>
@@ -33,6 +33,7 @@ $initial = strtoupper(substr((string) session()->get('username'), 0, 1));
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..24,400,0,0&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= base_url('assets/app.css') ?>">
 </head>
 <body class="bg-surface font-sans text-ink">
@@ -58,7 +59,7 @@ $initial = strtoupper(substr((string) session()->get('username'), 0, 1));
                     <?php $active = $seg === $item['seg']; ?>
                     <a href="<?= site_url($item['href']) ?>"
                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition <?= $active ? 'bg-turquoise-500/15 text-turquoise-200' : 'text-mist/75 hover:bg-white/10 hover:text-mist' ?>">
-                        <span class="h-1.5 w-1.5 rounded-full <?= $active ? 'bg-turquoise-300' : 'bg-mist/25' ?>"></span>
+                        <span class="material-symbols-rounded text-[20px] leading-none <?= $active ? 'text-turquoise-300' : 'text-mist/45' ?>" aria-hidden="true"><?= esc($item['icon']) ?></span>
                         <?= esc($item['label']) ?>
                     </a>
                 <?php endforeach ?>
