@@ -63,4 +63,16 @@ $routes->group('', ['filter' => ['auth', 'role:admin']], static function ($route
 
     $routes->get('pengaturan', 'Pengaturan::index');
     $routes->post('pengaturan', 'Pengaturan::update');
+
+    $routes->get('qr-absensi', 'QrAbsensi::index');
+    $routes->get('qr-absensi/status', 'QrAbsensi::status');
+});
+
+$routes->group('', ['filter' => ['auth', 'role:admin,guru']], static function ($routes) {
+    $routes->get('absensi-guru', 'AbsensiGuru::riwayat');
+});
+
+$routes->group('', ['filter' => ['auth', 'role:guru']], static function ($routes) {
+    $routes->get('scan-absensi', 'AbsensiGuru::scan');
+    $routes->post('scan-absensi', 'AbsensiGuru::submitScan');
 });

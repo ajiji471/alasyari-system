@@ -7,6 +7,8 @@ $roleLabel = $roleMap[$role] ?? ucfirst((string) $role);
 $today     = date('l, j F Y');
 $nav       = [['seg' => 'dashboard', 'href' => '/', 'label' => 'Dashboard']];
 if ($role === 'admin') {
+    $nav[] = ['seg' => 'qr-absensi', 'href' => 'qr-absensi', 'label' => 'QR Absensi'];
+    $nav[] = ['seg' => 'absensi-guru', 'href' => 'absensi-guru', 'label' => 'Riwayat absensi'];
     $nav[] = ['seg' => 'users', 'href' => 'users', 'label' => 'Pengguna'];
     $nav[] = ['seg' => 'guru', 'href' => 'guru', 'label' => 'Guru'];
     $nav[] = ['seg' => 'siswa', 'href' => 'siswa', 'label' => 'Siswa'];
@@ -16,6 +18,9 @@ if ($role === 'admin') {
     $nav[] = ['seg' => 'jadwal', 'href' => 'jadwal', 'label' => 'Jadwal'];
     $nav[] = ['seg' => 'tahun-ajaran', 'href' => 'tahun-ajaran', 'label' => 'Tahun ajaran'];
     $nav[] = ['seg' => 'pengaturan', 'href' => 'pengaturan', 'label' => 'Pengaturan'];
+} elseif ($role === 'guru') {
+    $nav[] = ['seg' => 'scan-absensi', 'href' => 'scan-absensi', 'label' => 'Scan absensi'];
+    $nav[] = ['seg' => 'absensi-guru', 'href' => 'absensi-guru', 'label' => 'Riwayat absensi'];
 }
 $initial = strtoupper(substr((string) session()->get('username'), 0, 1));
 ?>
