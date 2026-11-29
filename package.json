@@ -1,0 +1,12 @@
+{
+  "name": "alasyari-system",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "css:build": "tailwindcss -i resources/tailwind.css -o public/assets/app.css --minify",
+    "css:watch": "tailwindcss -i resources/tailwind.css -o public/assets/app.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}

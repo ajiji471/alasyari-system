@@ -1,0 +1,105 @@
+-- alasyari_system: data awal (dibuat dari database KBC `yazri_app` + roster md)
+-- Idempoten via INSERT IGNORE. Jalankan sebagai root/admin DB.
+
+INSERT IGNORE INTO users (id, username, password_hash, nama, role, created_at) VALUES
+(1, 'admin', '$2y$12$J/lE.Ao39S9Qw/Qo2d7p2Od/h2tU..8a3Pw3iNHXqVb3oBfikx5yK', 'admin', 'admin', NOW()),
+(3, 'admin.operator', '$2y$12$EP49pxqaLTyZNPutBuR9UOmDH7E0hCBQd660uJeBW8voHQGLQZj6K', 'admin.operator', 'admin', NOW()),
+(8, 'admin02', '$2y$12$Qhd0QMngSEQEL5pAjIoxvOnxqn/JN7AvySMxrSr0LgSqp2kuDlhv2', 'admin02', 'admin', NOW()),
+(525, 'udi.samhudi', '$2y$12$iP/T6/ht4OFeW2/DPWeLv.laY7bM1F8vyjcS9LhvgJYzmMV8.dS5O', 'Udi Samhudi, S.Pd.I', 'guru', NOW()),
+(526, 'paridi', '$2y$12$iP/T6/ht4OFeW2/DPWeLv.laY7bM1F8vyjcS9LhvgJYzmMV8.dS5O', 'Paridi, S.Pd.I', 'guru', NOW()),
+(527, 'sinta', '$2y$12$iP/T6/ht4OFeW2/DPWeLv.laY7bM1F8vyjcS9LhvgJYzmMV8.dS5O', 'Sinta', 'guru', NOW()),
+(528, 'nisa', '$2y$12$iP/T6/ht4OFeW2/DPWeLv.laY7bM1F8vyjcS9LhvgJYzmMV8.dS5O', 'Nisa', 'guru', NOW()),
+(529, 'sopian', '$2y$12$iP/T6/ht4OFeW2/DPWeLv.laY7bM1F8vyjcS9LhvgJYzmMV8.dS5O', 'Sopian', 'guru', NOW()),
+(530, 'ajiji', '$2y$12$iP/T6/ht4OFeW2/DPWeLv.laY7bM1F8vyjcS9LhvgJYzmMV8.dS5O', 'Ajiji', 'guru', NOW()),
+(531, 'iin.kurnia', '$2y$12$iP/T6/ht4OFeW2/DPWeLv.laY7bM1F8vyjcS9LhvgJYzmMV8.dS5O', 'Iin Kurnia, S.Pd.I', 'guru', NOW()),
+(532, 'imam.murthanto', '$2y$12$iP/T6/ht4OFeW2/DPWeLv.laY7bM1F8vyjcS9LhvgJYzmMV8.dS5O', 'Imam Murthanto, SE', 'guru', NOW()),
+(533, 'siti.patimah', '$2y$12$iP/T6/ht4OFeW2/DPWeLv.laY7bM1F8vyjcS9LhvgJYzmMV8.dS5O', 'Siti Patimah, S.Pd', 'guru', NOW()),
+(534, 'ayu.sulistiawati', '$2y$12$iP/T6/ht4OFeW2/DPWeLv.laY7bM1F8vyjcS9LhvgJYzmMV8.dS5O', 'Ayu Sulistiawati', 'guru', NOW()),
+(535, 'pupu', '$2y$12$iP/T6/ht4OFeW2/DPWeLv.laY7bM1F8vyjcS9LhvgJYzmMV8.dS5O', 'Pupu', 'guru', NOW());
+
+INSERT IGNORE INTO kelas (id, nama, tingkat, created_at) VALUES
+(1, '7A', 7, NOW()),
+(2, '8A', 8, NOW()),
+(3, '9A', 9, NOW());
+
+INSERT IGNORE INTO mapel (id, kode, nama, created_at) VALUES
+(1, 'MAT', 'Matematika', NOW()),
+(2, 'IPAL', 'Ilmu Pengetahuan Alam', NOW()),
+(3, 'AKA', 'Akidah Akhlak', NOW()),
+(4, 'FQH', 'Fiqih', NOW()),
+(5, 'SKI', 'SKI', NOW()),
+(6, 'IPA', 'IPA', NOW()),
+(7, 'QRD', 'Qurdist', NOW()),
+(8, 'BTQ', 'BTQ', NOW()),
+(9, 'IPS', 'IPS', NOW()),
+(10, 'BIG', 'B. Inggris', NOW()),
+(11, 'SBK', 'SBK', NOW()),
+(12, 'PRK', 'Prakarya', NOW());
+
+INSERT IGNORE INTO siswa (id, nis, nama, jenis_kelamin, kelas_id, tanggal_lahir, alamat, created_at) VALUES
+(1, 'T02001', 'Ahmad Fauzi', 'L', 1, '2012-01-01', NULL, NOW()),
+(2, 'T02002', 'Budi Santoso', 'L', 1, '2012-01-01', NULL, NOW()),
+(305, 'S034', 'ABDUL GANI', 'L', 2, '2012-09-13', NULL, NOW()),
+(306, 'S033', 'HAYATI NUFUS', 'P', 2, '2012-03-01', NULL, NOW()),
+(307, 'S032', 'HARTATI', 'P', 2, '2011-05-20', NULL, NOW()),
+(308, 'S031', 'HASBI ASYIDIQ', 'L', 2, '2011-05-14', NULL, NOW()),
+(309, 'S030', 'SAEPUDIN KUBRO AL AMAR', 'L', 2, '2013-07-21', NULL, NOW()),
+(310, 'S029', 'MUHAMAD SOBRI', 'L', 2, '2013-05-05', NULL, NOW()),
+(311, 'S028', 'MUHAMAD ARIF ALFA REZA', 'L', 2, '2012-12-18', NULL, NOW()),
+(312, 'S027', 'PERI LESMANA', 'L', 2, '2013-05-29', NULL, NOW()),
+(313, 'S026', 'ALDI AL MIRAZ', 'L', 2, '2013-05-15', NULL, NOW()),
+(314, 'S025', 'M FAIZ AHZA AL PARISI', 'L', 2, '2013-01-28', NULL, NOW()),
+(315, 'S024', 'NURAINI', 'P', 2, '2013-01-11', NULL, NOW()),
+(316, 'S023', 'APIPUDIN', 'L', 2, '2013-05-14', NULL, NOW()),
+(317, 'S022', 'RIDHO MAHARDIKA RAMADAN', 'L', 2, '2013-07-31', NULL, NOW()),
+(318, 'S021', 'ARIP RAMDANI', 'L', 2, '2013-07-10', NULL, NOW()),
+(319, 'S020', 'MUHAMAD ALIF HARDIYANSYAH', 'L', 2, '2013-05-23', NULL, NOW()),
+(320, 'S019', 'MUHAMAD FARHAN', 'L', 2, '2013-06-07', NULL, NOW()),
+(321, 'S018', 'NOVITA DEWI', 'P', 2, '2013-11-27', NULL, NOW()),
+(322, 'S017', 'LAYLA DWI AGUSTINI', 'P', 2, '2012-08-30', NULL, NOW()),
+(323, 'S016', 'MICHELE PRISCILA', 'P', 3, '2011-11-26', NULL, NOW()),
+(324, 'S015', 'SRI MULYANI', 'P', 3, '2012-04-08', NULL, NOW()),
+(325, 'S014', 'ALIF KAHFI', 'L', 3, '2011-11-06', NULL, NOW()),
+(326, 'S013', 'VIKHA KHARISMA DEWI', 'P', 3, '2012-03-29', NULL, NOW()),
+(327, 'S012', 'NUR ARNISAH', 'P', 3, '2012-12-04', NULL, NOW()),
+(328, 'S011', 'RIFQI ANDREANSYAH', 'L', 3, '2012-01-01', NULL, NOW()),
+(329, 'S010', 'ADE CANDRA', 'L', 3, '2012-02-21', NULL, NOW()),
+(330, 'S009', 'MAULANA SONHAJI', 'L', 3, '2012-05-03', NULL, NOW()),
+(331, 'S008', 'ASIFA NUR FADILAH', 'P', 3, '2012-06-23', NULL, NOW()),
+(332, 'S007', 'SITI PATMAWATI', 'P', 3, '2012-03-10', NULL, NOW()),
+(333, 'S006', 'REVALINA', 'P', 3, '2011-08-04', NULL, NOW()),
+(334, 'S005', 'SITI AFIATI NUPUS', 'P', 3, '2011-12-02', NULL, NOW()),
+(335, 'S004', 'SYLVA NAYLA ARDHANI', 'P', 3, '2011-09-04', NULL, NOW()),
+(336, 'S003', 'NUREHA', 'P', 3, '2011-12-13', NULL, NOW()),
+(337, 'S002', 'ISNA APRILIANI', 'P', 3, '2012-04-02', NULL, NOW()),
+(338, 'S001', 'MUHAMAD ANSORI MUNIR', 'L', 3, '2011-09-28', NULL, NOW()),
+(339, 'S052', 'TIAH', 'P', 1, '2012-01-01', NULL, NOW()),
+(340, 'S051', 'TAJUDIN', 'L', 1, '2012-01-01', NULL, NOW()),
+(341, 'S050', 'SITI SALSABILA', 'P', 1, '2012-01-01', NULL, NOW()),
+(342, 'S049', 'SITI ANISA', 'P', 1, '2012-01-01', NULL, NOW()),
+(343, 'S048', 'SERIN OKTAVIANI', 'L', 1, '2012-01-01', NULL, NOW()),
+(344, 'S047', 'RAFA FITRI AZAHRA', 'L', 1, '2012-01-01', NULL, NOW()),
+(345, 'S046', 'NURUL TIARA', 'L', 1, '2012-01-01', NULL, NOW()),
+(346, 'S045', 'NURUL ASYIFA', 'L', 1, '2012-01-01', NULL, NOW()),
+(347, 'S044', 'NUR HALIMAH', 'P', 1, '2012-01-01', NULL, NOW()),
+(348, 'S043', 'NOVA STEFANI', 'P', 1, '2012-01-01', NULL, NOW()),
+(349, 'S042', 'MUHRONI', 'L', 1, '2014-09-22', NULL, NOW()),
+(350, 'S041', 'MUHAMAD PARTO', 'L', 1, '2012-01-01', NULL, NOW()),
+(351, 'S040', 'MUHAMAD IPANUDIN', 'L', 1, '2012-01-01', NULL, NOW()),
+(352, 'S039', 'MUHAMAD HAKIKI AL PATIH P', 'L', 1, '2012-01-01', NULL, NOW()),
+(353, 'S038', 'JAGAT TEGUH PENEMUAN', 'L', 1, '2014-04-17', NULL, NOW()),
+(354, 'S037', 'FAKIH KHAIRI RAHMAN', 'L', 1, '2012-01-01', NULL, NOW()),
+(355, 'S036', 'FAJAR RAMADHANI', 'L', 1, '2012-01-01', NULL, NOW()),
+(356, 'S035', 'AULIA', 'P', 1, '2015-07-11', NULL, NOW());
+
+INSERT IGNORE INTO nilai (id, siswa_id, mapel_id, nilai, tanggal, created_at) VALUES
+(1, 1, 1, 79.00, '2026-11-02', NOW()),
+(2, 1, 1, 70.00, '2026-11-01', NOW()),
+(3, 2, 1, 90.00, '2026-11-02', NOW());
+
+INSERT IGNORE INTO absensi (id, siswa_id, tanggal, status, keterangan, created_at) VALUES
+(1, 1, '2026-11-01', 'H', NULL, NOW()),
+(2, 2, '2026-11-01', 'H', NULL, NOW()),
+(3, 1, '2026-11-02', 'H', NULL, NOW()),
+(4, 2, '2026-11-02', 'H', NULL, NOW()),
+(5, 4, '2026-11-02', 'H', NULL, NOW());

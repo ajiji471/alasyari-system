@@ -15,7 +15,7 @@ Dibangun dengan **CodeIgniter 4.7.5**.
 | PHP | >= 8.2 (diuji 8.4), ekstensi `intl`, `mbstring`, `mysqli`/`mysqlnd`, `json` |
 | Composer | 2.x |
 | MySQL / MariaDB | MySQL 8 / MariaDB 10.6+ (diuji MariaDB 11.8) |
-| Node | tidak diperlukan |
+| Node | 18+ (hanya untuk rebuild CSS Tailwind) |
 
 ## Instalasi
 
@@ -48,7 +48,18 @@ database.default.username = root
 database.default.password =
 database.default.DBDriver = MySQLi
 database.default.port = 3306
+
+database.tests.hostname = 127.0.0.1
+database.tests.database = alasyari_system_test
+database.tests.username = root
+database.tests.password =
+database.tests.DBDriver = MySQLi
+database.tests.port = 3306
 ```
+
+`database.tests.*` dipakai otomatis saat `ENVIRONMENT=testing` (phpunit). Buat DB test terpisah:
+`mysql -u root -e "CREATE DATABASE alasyari_system_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"`
+lalu impor schema/seed/objects yang sama ke DB tersebut.
 
 Produksi: `CI_ENVIRONMENT = production`, `app.baseURL` sesuai domain, dan kredensial DB khusus
 (user `alasyari_app`, lihat `database/grants.sql`). `.env` tidak di-commit.
@@ -78,9 +89,20 @@ mysql -u root < database/grants.sql
 php spark serve
 ```
 
-Buka http://localhost:8080. Akun awal ada di `database/seed.sql`.
+Buka http://localhost:8080. Akun awal ada di `database/seed.sql` (data asli KBC: 14 user, 3 kelas, 12 mapel, 54 siswa).
 
-### 4. Uji
+### 4. CSS (Tailwind)
+
+CSS ter-build sudah tersedia di `public/assets/app.css` (di-commit). Rebuild hanya bila mengubah
+`resources/tailwind.css`, `tailwind.config.js`, atau class Tailwind di view:
+
+```bash
+npm install          # sekali saja
+npm run css:build    # minify ke public/assets/app.css
+npm run css:watch    # opsional saat development
+```
+
+### 5. Uji
 
 ```bash
 php spark routes          # daftar route
