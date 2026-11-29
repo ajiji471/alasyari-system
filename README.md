@@ -1,12 +1,12 @@
 # alasyari-system
 
-Sistem informasi madrasah (siswa, kelas, mata pelajaran, nilai, absensi) untuk tugas Bahasa Query.
+Sistem informasi madrasah MTs Al-Asy'ari: kehadiran guru dan siswa, agenda kelas, poin, peringkat,
+serta portal wali dan murid.
 Dibangun dengan **CodeIgniter 4.7.5**.
 
-- Aktor: `admin`, `guru` (minimal 2).
-- Fitur: CRUD + validasi, query lanjutan (IN/BETWEEN/LIKE/NOT LIKE/AND-OR/SUM/COUNT/AVG/JOIN/VIEW),
-  stored procedure, function, trigger, index, GRANT/REVOKE.
-- Konsep asli: `.doc/concept/concept.md` (harness, tidak di-commit).
+- Role: `admin`, `guru`, `wali`, `murid`.
+- Data awal: salinan data aplikasi KBC (`yazri_app`).
+- Rencana paritas penuh: `.doc/plan/plan-07-kbc-parity.md`.
 
 ## Prasyarat
 
@@ -59,7 +59,7 @@ database.tests.port = 3306
 
 `database.tests.*` dipakai otomatis saat `ENVIRONMENT=testing` (phpunit). Buat DB test terpisah:
 `mysql -u root -e "CREATE DATABASE alasyari_system_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"`
-lalu impor schema/seed/objects yang sama ke DB tersebut.
+lalu impor `database/schema.sql` saja (fixture test mengisi datanya sendiri).
 
 Produksi: `CI_ENVIRONMENT = production`, `app.baseURL` sesuai domain, dan kredensial DB khusus
 (user `alasyari_app`, lihat `database/grants.sql`). `.env` tidak di-commit.
@@ -89,7 +89,9 @@ mysql -u root < database/grants.sql
 php spark serve
 ```
 
-Buka http://localhost:8080. Akun awal ada di `database/seed.sql` (data asli KBC: 14 user, 3 kelas, 12 mapel, 54 siswa).
+Buka http://localhost:8080. Data awal berasal dari aplikasi KBC (76 akun, 56 siswa, 14 guru,
+3 kelas, 12 mata pelajaran). Akun contoh: `admin` / `admin123`, `udi.samhudi` / `123` (guru),
+`T02002` / `123` (murid). Password akun lama mengikuti data KBC.
 
 ### 4. CSS (Tailwind)
 
@@ -123,7 +125,7 @@ public/                   front controller
 
 ## Konvensi
 
-- Objek SQL: `sp_*` (procedure), `fn_*` (function), `trg_*` (trigger), `v_*` (view), `idx_*` (index).
+- Objek SQL lanjutan (procedure/function/trigger/VIEW) disiapkan pada fase akhir paritas.
 - Validasi memakai aturan CI4; pesan Bahasa Indonesia.
 - Perubahan skema selalu lewat file SQL di `database/`, bukan edit manual di phpMyAdmin.
 

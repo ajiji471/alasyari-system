@@ -2,17 +2,10 @@
 $role      = session()->get('role');
 $nama      = session()->get('nama');
 $seg       = service('request')->getUri()->getSegment(1) ?: 'dashboard';
-$roleLabel = $role === 'admin' ? 'Administrator' : 'Guru';
+$roleMap   = ['admin' => 'Administrator', 'guru' => 'Guru', 'wali' => 'Wali Murid', 'murid' => 'Murid'];
+$roleLabel = $roleMap[$role] ?? ucfirst((string) $role);
 $today     = date('l, j F Y');
 $nav       = [['seg' => 'dashboard', 'href' => '/', 'label' => 'Dashboard']];
-if ($role === 'admin') {
-    $nav[] = ['seg' => 'kelas', 'href' => 'kelas', 'label' => 'Kelas'];
-    $nav[] = ['seg' => 'mapel', 'href' => 'mapel', 'label' => 'Mapel'];
-}
-$nav[] = ['seg' => 'siswa', 'href' => 'siswa', 'label' => 'Siswa'];
-$nav[] = ['seg' => 'nilai', 'href' => 'nilai', 'label' => 'Nilai'];
-$nav[] = ['seg' => 'absensi', 'href' => 'absensi', 'label' => 'Absensi'];
-$nav[] = ['seg' => 'rekap', 'href' => 'rekap', 'label' => 'Rekap'];
 $initial = strtoupper(substr((string) session()->get('username'), 0, 1));
 ?>
 <!DOCTYPE html>

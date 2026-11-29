@@ -15,6 +15,18 @@ class AuthTest extends CIUnitTestCase
         'mockSession',
     ];
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $conn = \Config\Database::connect();
+        $sql  = file_get_contents(ROOTPATH . 'tests/_support/fixture.sql');
+        $sql  = preg_replace('/^--.*$/m', '', $sql);
+        foreach (array_filter(array_map('trim', explode(';', $sql))) as $stmt) {
+            $conn->query($stmt);
+        }
+    }
+
     private function csrfField(): array
     {
         $security = config('Security');
@@ -79,6 +91,17 @@ class AuthTest extends CIUnitTestCase
         $this->assertSame('Username atau password salah.', session()->get('errors')['login']);
     }
 
+    public function testInactiveUserRejected(): void
+    {
+        $this->post('login', $this->csrfField() + [
+            'username' => 'nonaktif',
+            'password' => 'guru123',
+        ])->assertRedirect();
+
+        $this->assertSame('Username atau password salah.', session()->get('errors')['login']);
+        $this->assertNull(session()->get('user_id'));
+    }
+
     public function testLoginSuccessAdmin(): void
     {
         $this->post('login', $this->csrfField() + [
@@ -88,6 +111,7 @@ class AuthTest extends CIUnitTestCase
 
         $this->assertSame(1, session()->get('user_id'));
         $this->assertSame('admin', session()->get('role'));
+        $this->assertSame(1, session()->get('is_super_admin'));
 
         $home = $this->withSession($_SESSION)->get('/');
         $home->assertStatus(200);
@@ -102,10 +126,42 @@ class AuthTest extends CIUnitTestCase
         ])->assertRedirectTo(site_url('/'));
 
         $this->assertSame('guru', session()->get('role'));
+        $this->assertSame(1, session()->get('guru_id'));
 
         $home = $this->withSession($_SESSION)->get('/');
         $home->assertStatus(200);
         $home->assertSee('Guru Satu');
+    }
+
+    public function testLoginSuccessWali(): void
+    {
+        $this->post('login', $this->csrfField() + [
+            'username' => 'wali1',
+            'password' => 'wali123',
+        ])->assertRedirectTo(site_url('/'));
+
+        $this->assertSame('wali', session()->get('role'));
+
+        $home = $this->withSession($_SESSION)->get('/');
+        $home->assertStatus(200);
+        $home->assertSee('Anak saya');
+        $home->assertSee('Murid Satu');
+    }
+
+    public function testLoginSuccessMurid(): void
+    {
+        $this->post('login', $this->csrfField() + [
+            'username' => 'murid1',
+            'password' => 'murid123',
+        ])->assertRedirectTo(site_url('/'));
+
+        $this->assertSame('murid', session()->get('role'));
+        $this->assertSame(1, session()->get('siswa_id'));
+
+        $home = $this->withSession($_SESSION)->get('/');
+        $home->assertStatus(200);
+        $home->assertSee('Data saya');
+        $home->assertSee('Murid Satu');
     }
 
     public function testLogoutDestroySession(): void
