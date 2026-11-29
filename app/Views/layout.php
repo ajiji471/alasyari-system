@@ -6,6 +6,17 @@ $roleMap   = ['admin' => 'Administrator', 'guru' => 'Guru', 'wali' => 'Wali Muri
 $roleLabel = $roleMap[$role] ?? ucfirst((string) $role);
 $today     = date('l, j F Y');
 $nav       = [['seg' => 'dashboard', 'href' => '/', 'label' => 'Dashboard']];
+if ($role === 'admin') {
+    $nav[] = ['seg' => 'users', 'href' => 'users', 'label' => 'Pengguna'];
+    $nav[] = ['seg' => 'guru', 'href' => 'guru', 'label' => 'Guru'];
+    $nav[] = ['seg' => 'siswa', 'href' => 'siswa', 'label' => 'Siswa'];
+    $nav[] = ['seg' => 'wali', 'href' => 'wali', 'label' => 'Wali'];
+    $nav[] = ['seg' => 'kelas', 'href' => 'kelas', 'label' => 'Kelas'];
+    $nav[] = ['seg' => 'pelajaran', 'href' => 'pelajaran', 'label' => 'Pelajaran'];
+    $nav[] = ['seg' => 'jadwal', 'href' => 'jadwal', 'label' => 'Jadwal'];
+    $nav[] = ['seg' => 'tahun-ajaran', 'href' => 'tahun-ajaran', 'label' => 'Tahun ajaran'];
+    $nav[] = ['seg' => 'pengaturan', 'href' => 'pengaturan', 'label' => 'Pengaturan'];
+}
 $initial = strtoupper(substr((string) session()->get('username'), 0, 1));
 ?>
 <!DOCTYPE html>

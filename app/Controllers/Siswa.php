@@ -2,119 +2,163 @@
 
 namespace App\Controllers;
 
-use App\Models\KelasModel;
-use App\Models\SiswaModel;
+use App\Libraries\Accounts;
+use App\Libraries\ActivityLog;
 
 class Siswa extends BaseController
 {
     public function index()
     {
-        $filter = [
-            'q'            => trim((string) $this->request->getGet('q')),
-            'kecuali'      => trim((string) $this->request->getGet('kecuali')),
-            'kelas'        => $this->request->getGet('kelas') ?? [],
-            'lahir_dari'   => (string) $this->request->getGet('lahir_dari'),
-            'lahir_sampai' => (string) $this->request->getGet('lahir_sampai'),
-        ];
+        $db     = db_connect();
+        $q      = trim((string) ($this->request->getGet('q') ?? ''));
+        $kelas  = (int) $this->request->getGet('kelas');
+        $status = (string) ($this->request->getGet('status') ?? '');
 
-        return view('siswa/index', [
-            'rows'   => model(SiswaModel::class)->filtered($filter),
-            'kelas'  => model(KelasModel::class)->orderBy('tingkat')->findAll(),
-            'filter' => $filter,
-            'isAdmin' => session()->get('role') === 'admin',
+        $base = $db->table('siswa s')
+            ->select('s.id, s.nis, s.nama, s.aktif, k.tingkat, u.username, u.is_active')
+            ->join('kelas k', 'k.id = s.kelas_id')
+            ->join('users u', 'u.id = s.user_id');
+
+        if ($q !== '') {
+            $base->groupStart()->like('s.nama', $q)->orLike('s.nis', $q)->groupEnd();
+        }
+        if ($kelas > 0) {
+            $base->where('s.kelas_id', $kelas);
+        }
+        if ($status === 'aktif') {
+            $base->where('s.aktif', 1);
+        } elseif ($status === 'nonaktif') {
+            $base->where('s.aktif', 0);
+        }
+
+        $total   = (clone $base)->countAllResults(false);
+        $perPage = 30;
+        $page    = max(1, (int) $this->request->getGet('page'));
+        $siswa   = $base->orderBy('k.tingkat', 'asc')->orderBy('s.nama', 'asc')
+            ->limit($perPage, ($page - 1) * $perPage)->get()->getResultArray();
+
+        return view('admin/siswa/index', [
+            'siswa'  => $siswa,
+            'kelas'  => $db->table('kelas')->orderBy('tingkat')->get()->getResultArray(),
+            'total'  => $total,
+            'page'   => $page,
+            'pages'  => max(1, (int) ceil($total / $perPage)),
+            'filter' => ['q' => $q, 'kelas' => $kelas, 'status' => $status],
         ]);
     }
 
     public function create()
     {
-        return view('siswa/form', ['row' => null, 'kelas' => model(KelasModel::class)->orderBy('tingkat')->findAll()]);
+        return view('admin/siswa/form', [
+            'siswa' => null,
+            'kelas' => db_connect()->table('kelas')->orderBy('tingkat')->get()->getResultArray(),
+        ]);
     }
 
     public function store()
     {
-        if (! $this->validateData($this->request->getPost(), $this->rules())) {
+        $rules = [
+            'nis'      => 'required|max_length[30]|is_unique[siswa.nis]|is_unique[users.username]',
+            'nama'     => 'required|max_length[100]',
+            'kelas_id' => 'required|is_natural_no_zero',
+        ];
+        if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        model(SiswaModel::class)->insert($this->request->getPost(['nis', 'nama', 'jenis_kelamin', 'kelas_id', 'tanggal_lahir', 'alamat']));
+        $db = db_connect();
+        $db->transStart();
+        $db->table('users')->insert([
+            'username'      => trim((string) $this->request->getPost('nis')),
+            'password_hash' => Accounts::hash('123'),
+            'role'          => 'murid',
+            'is_active'     => 1,
+        ]);
+        $userId = (int) $db->insertID();
+        $db->table('siswa')->insert([
+            'user_id'  => $userId,
+            'nis'      => trim((string) $this->request->getPost('nis')),
+            'nama'     => trim((string) $this->request->getPost('nama')),
+            'kelas_id' => (int) $this->request->getPost('kelas_id'),
+            'aktif'    => 1,
+        ]);
+        $siswaId = (int) $db->insertID();
+        $db->transComplete();
 
-        return redirect()->to('/siswa')->with('sukses', 'Siswa berhasil ditambahkan.');
+        if (! $db->transStatus()) {
+            return redirect()->back()->withInput()->with('errors', ['Gagal menyimpan data siswa.']);
+        }
+        ActivityLog::record('tambah', 'siswa', $siswaId, 'Tambah siswa ' . $this->request->getPost('nama'));
+
+        return redirect()->to('siswa')->with('sukses', 'Siswa ditambahkan. Username: ' . $this->request->getPost('nis') . ', password awal: 123');
     }
 
     public function edit(int $id)
     {
-        $row = model(SiswaModel::class)->find($id);
-        if ($row === null) {
-            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        $siswa = db_connect()->table('siswa')->where('id', $id)->get()->getRowArray();
+        if ($siswa === null) {
+            return redirect()->to('siswa')->with('errors', ['Siswa tidak ditemukan.']);
         }
 
-        return view('siswa/form', ['row' => $row, 'kelas' => model(KelasModel::class)->orderBy('tingkat')->findAll()]);
+        return view('admin/siswa/form', [
+            'siswa' => $siswa,
+            'kelas' => db_connect()->table('kelas')->orderBy('tingkat')->get()->getResultArray(),
+        ]);
     }
 
     public function update(int $id)
     {
-        if (! $this->validateData($this->request->getPost(), $this->rules($id))) {
+        $db    = db_connect();
+        $siswa = $db->table('siswa')->where('id', $id)->get()->getRowArray();
+        if ($siswa === null) {
+            return redirect()->to('siswa')->with('errors', ['Siswa tidak ditemukan.']);
+        }
+
+        $rules = [
+            'nis'      => "required|max_length[30]|is_unique[siswa.nis,id,{$id}]|is_unique[users.username,id,{$siswa['user_id']}]",
+            'nama'     => 'required|max_length[100]',
+            'kelas_id' => 'required|is_natural_no_zero',
+        ];
+        if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        model(SiswaModel::class)->update($id, $this->request->getPost(['nis', 'nama', 'jenis_kelamin', 'kelas_id', 'tanggal_lahir', 'alamat']));
+        $db->transStart();
+        $db->table('siswa')->where('id', $id)->update([
+            'nis'      => trim((string) $this->request->getPost('nis')),
+            'nama'     => trim((string) $this->request->getPost('nama')),
+            'kelas_id' => (int) $this->request->getPost('kelas_id'),
+        ]);
+        $db->table('users')->where('id', $siswa['user_id'])->update([
+            'username'   => trim((string) $this->request->getPost('nis')),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+        $db->transComplete();
 
-        return redirect()->to('/siswa')->with('sukses', 'Siswa berhasil diperbarui.');
+        ActivityLog::record('ubah', 'siswa', $id, 'Ubah siswa ' . $this->request->getPost('nama'));
+
+        return redirect()->to('siswa')->with('sukses', 'Data siswa diperbarui.');
     }
 
-    public function delete(int $id)
+    public function toggle(int $id)
     {
-        model(SiswaModel::class)->delete($id);
+        $db    = db_connect();
+        $siswa = $db->table('siswa')->where('id', $id)->get()->getRowArray();
+        if ($siswa === null) {
+            return redirect()->to('siswa')->with('errors', ['Siswa tidak ditemukan.']);
+        }
 
-        return redirect()->to('/siswa')->with('sukses', 'Siswa berhasil dihapus.');
-    }
+        $aktif = (int) ! $siswa['aktif'];
+        $db->transStart();
+        $db->table('siswa')->where('id', $id)->update(['aktif' => $aktif]);
+        $db->table('users')->where('id', $siswa['user_id'])->update([
+            'is_active'  => $aktif,
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+        $db->transComplete();
 
-    private function rules(?int $id = null): array
-    {
-        $unik = 'is_unique[siswa.nis' . ($id !== null ? ',id,' . $id : '') . ']';
+        ActivityLog::record('status', 'siswa', $id, $aktif ? 'Aktifkan siswa' : 'Nonaktifkan siswa');
 
-        return [
-            'nis' => [
-                'label' => 'NIS',
-                'rules' => 'required|max_length[20]|' . $unik,
-                'errors' => [
-                    'required'   => 'NIS wajib diisi.',
-                    'max_length' => 'NIS maksimal 20 karakter.',
-                    'is_unique'  => 'NIS sudah dipakai.',
-                ],
-            ],
-            'nama' => [
-                'label' => 'Nama',
-                'rules' => 'required|max_length[100]',
-                'errors' => [
-                    'required'   => 'Nama wajib diisi.',
-                    'max_length' => 'Nama maksimal 100 karakter.',
-                ],
-            ],
-            'jenis_kelamin' => [
-                'label' => 'Jenis kelamin',
-                'rules' => 'required|in_list[L,P]',
-                'errors' => [
-                    'required' => 'Jenis kelamin wajib dipilih.',
-                    'in_list'  => 'Jenis kelamin harus L atau P.',
-                ],
-            ],
-            'kelas_id' => [
-                'label' => 'Kelas',
-                'rules' => 'required|is_not_unique[kelas.id]',
-                'errors' => [
-                    'required'      => 'Kelas wajib dipilih.',
-                    'is_not_unique' => 'Kelas tidak ditemukan.',
-                ],
-            ],
-            'tanggal_lahir' => [
-                'label' => 'Tanggal lahir',
-                'rules' => 'required|valid_date[Y-m-d]',
-                'errors' => [
-                    'required'   => 'Tanggal lahir wajib diisi.',
-                    'valid_date' => 'Tanggal lahir tidak valid (format YYYY-MM-DD).',
-                ],
-            ],
-        ];
+        return redirect()->to('siswa')->with('sukses', 'Status siswa diperbarui.');
     }
 }
