@@ -1,6 +1,6 @@
 -- ============================================================
--- alasyari-system - seed data KBC (dari DB yazri_app live)
--- Dibuat: 2026-11-29 19:32 oleh .doc/scripts/gen-seed-kbc.php
+-- alasyari-system - data awal madrasah
+-- Dibuat: 2026-11-29 19:32
 -- Import SETELAH database/schema.sql
 -- ============================================================
 

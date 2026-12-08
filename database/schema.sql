@@ -1,6 +1,6 @@
 -- ============================================================
--- alasyari-system — schema KBC (parity dengan DB yazri_app live)
--- Dihasilkan: 2026-11-30 dari yazri_app (27 tabel aplikasi)
+-- alasyari-system — skema database (27 tabel)
+-- Diperbarui: 2026-11-30
 -- MySQL / MariaDB ; charset utf8mb4
 -- ============================================================
 

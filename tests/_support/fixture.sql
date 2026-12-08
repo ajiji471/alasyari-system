@@ -1,5 +1,4 @@
--- Fixture test deterministik untuk skema KBC (DB terpisah alasyari_system_test).
--- Akun: admin/admin123, guru1/guru123, wali1/wali123, murid1/murid123.
+-- Data uji untuk suite test.
 
 SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE activity_log;

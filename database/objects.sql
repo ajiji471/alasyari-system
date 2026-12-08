@@ -1,3 +1,3 @@
 -- alasyari_system: objek SQL (procedure, function, trigger, VIEW, index).
--- Ditulis ulang pada fase akhir paritas KBC (P12) di atas skema agenda/poin baru.
+-- Ditambahkan pada tahap pengembangan lanjutan di atas skema agenda/poin.
 -- Sampai saat itu file ini sengaja kosong agar impor berurutan tidak gagal.
