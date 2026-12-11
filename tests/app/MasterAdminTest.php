@@ -88,7 +88,9 @@ class MasterAdminTest extends CIUnitTestCase
         $user = $this->testDb->table('users')->where('username', 'T0999')->get()->getRowArray();
         $this->assertNotNull($user);
         $this->assertSame('murid', $user['role']);
-        $this->assertTrue(password_verify('123', $user['password_hash']));
+        // Password awal kini acak per-akun, bukan nilai tetap "123".
+        $this->assertFalse(password_verify('123', $user['password_hash']));
+        $this->assertFalse(password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT));
     }
 
     public function testWaliUsernameGeneratedUnique(): void

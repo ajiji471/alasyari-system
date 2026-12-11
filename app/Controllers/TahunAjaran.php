@@ -91,6 +91,12 @@ class TahunAjaran extends BaseController
             $byTingkat[(int) $k['tingkat']] = (int) $k['id'];
         }
 
+        // Kenaikan disusun dari tingkat nyata yang ada di tabel kelas, bukan
+        // angka tetap. Setiap tingkat naik ke tingkat tertinggi-terdekat;
+        // tingkat paling atas ditandai lulus.
+        $tingkat = array_keys($byTingkat);
+        sort($tingkat, SORT_NUMERIC);
+
         $db->transStart();
         $db->table('tahun_ajaran')->insert([
             'nama'     => trim((string) $this->request->getPost('nama')),
@@ -100,15 +106,25 @@ class TahunAjaran extends BaseController
         $newId = (int) $db->insertID();
         $db->table('tahun_ajaran')->where('id !=', $newId)->where('aktif', 1)->update(['aktif' => 0]);
 
-        $lulus = isset($byTingkat[9])
-            ? $db->table('siswa')->select('user_id')->where('kelas_id', $byTingkat[9])->where('aktif', 1)->get()->getResultArray()
-            : [];
-
-        if (isset($byTingkat[9])) {
-            $db->table('siswa')->where('kelas_id', $byTingkat[8])->where('aktif', 1)->update(['kelas_id' => $byTingkat[9]]);
+        if (count($tingkat) < 2) {
+            $db->transComplete();
+            if (! $db->transStatus()) {
+                return redirect()->to('tahun-ajaran')->with('errors', ['Kenaikan kelas gagal diproses.']);
+            }
+            ActivityLog::record('kenaikan-kelas', 'tahun_ajaran', $newId, 'Kenaikan kelas ke ' . $this->request->getPost('nama'));
+            return redirect()->to('tahun-ajaran')->with('sukses', 'Kenaikan kelas selesai. Tahun ajaran baru: ' . $this->request->getPost('nama'));
         }
-        if (isset($byTingkat[8])) {
-            $db->table('siswa')->where('kelas_id', $byTingkat[7])->where('aktif', 1)->update(['kelas_id' => $byTingkat[8]]);
+
+        $teratas = end($tingkat);
+
+        // Siswa tingkat teratas dinyatakan lulus.
+        $lulus = $db->table('siswa')->select('user_id')->where('kelas_id', $byTingkat[$teratas])->where('aktif', 1)->get()->getResultArray();
+
+        // Tingkat lain naik satu: siswa pindah ke kelas tingkat tertinggi-terdekat
+        // yang berada tepat di atasnya.
+        for ($i = count($tingkat) - 2; $i >= 0; $i--) {
+            $db->table('siswa')->where('kelas_id', $byTingkat[$tingkat[$i]])->where('aktif', 1)
+                ->update(['kelas_id' => $byTingkat[$tingkat[$i + 1]]]);
         }
 
         if ($lulus !== []) {

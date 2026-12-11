@@ -41,11 +41,12 @@ class WaliAdmin extends BaseController
         $nama     = trim((string) $this->request->getPost('nama'));
         $username = Accounts::usernameFromName($nama);
 
-        $db = db_connect();
+        $db        = db_connect();
+        $pass      = Accounts::randomPassword();
         $db->transStart();
         $db->table('users')->insert([
             'username'      => $username,
-            'password_hash' => Accounts::hash('123'),
+            'password_hash' => Accounts::hash($pass),
             'role'          => 'wali',
             'is_active'     => 1,
         ]);
@@ -59,7 +60,7 @@ class WaliAdmin extends BaseController
         }
         ActivityLog::record('tambah', 'wali', $waliId, 'Tambah wali ' . $nama);
 
-        return redirect()->to('wali/' . $waliId)->with('sukses', 'Wali ditambahkan. Username: ' . $username . ', password awal: 123');
+        return redirect()->to('wali/' . $waliId)->with('sukses', 'Wali ditambahkan. Username: ' . $username . ', password awal: ' . $pass);
     }
 
     public function show(int $id)

@@ -53,11 +53,12 @@ class Guru extends BaseController
             return redirect()->back()->withInput()->with('errors', ['nip' => 'NIP sudah dipakai.']);
         }
 
-        $db = db_connect();
+        $db   = db_connect();
+        $pass = Accounts::randomPassword();
         $db->transStart();
         $db->table('users')->insert([
             'username'      => trim((string) $this->request->getPost('username')),
-            'password_hash' => Accounts::hash('123'),
+            'password_hash' => Accounts::hash($pass),
             'role'          => 'guru',
             'is_active'     => 1,
         ]);
@@ -75,7 +76,7 @@ class Guru extends BaseController
         }
         ActivityLog::record('tambah', 'guru', $guruId, 'Tambah guru ' . $this->request->getPost('nama'));
 
-        return redirect()->to('guru')->with('sukses', 'Guru ditambahkan. Password awal: 123');
+        return redirect()->to('guru')->with('sukses', 'Guru ditambahkan. Password awal: ' . $pass);
     }
 
     public function edit(int $id)

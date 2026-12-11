@@ -9,6 +9,18 @@ class Accounts
         return password_hash($password, PASSWORD_DEFAULT);
     }
 
+    public static function randomPassword(int $length = 8): string
+    {
+        $alphabet = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $max      = strlen($alphabet) - 1;
+        $password = '';
+        for ($i = 0; $i < $length; $i++) {
+            $password .= $alphabet[random_int(0, $max)];
+        }
+
+        return $password;
+    }
+
     public static function usernameFromName(string $nama): string
     {
         $first = preg_split('/\s+/', trim($nama))[0] ?? '';

@@ -70,7 +70,7 @@ class Users extends BaseController
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $password = (string) ($this->request->getPost('password') ?: '123');
+        $password = (string) ($this->request->getPost('password') ?: Accounts::randomPassword());
         $db       = db_connect();
         $db->table('users')->insert([
             'username'       => trim((string) $this->request->getPost('username')),
@@ -134,7 +134,7 @@ class Users extends BaseController
             return redirect()->to('users')->with('errors', ['Hanya admin utama yang dapat mereset admin lain.']);
         }
 
-        $password = (string) ($this->request->getPost('password') ?: '123');
+        $password = (string) ($this->request->getPost('password') ?: Accounts::randomPassword());
         db_connect()->table('users')->where('id', $id)->update([
             'password_hash' => Accounts::hash($password),
             'updated_at'    => date('Y-m-d H:i:s'),

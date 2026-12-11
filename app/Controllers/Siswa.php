@@ -66,11 +66,12 @@ class Siswa extends BaseController
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $db = db_connect();
+        $db   = db_connect();
+        $pass = Accounts::randomPassword();
         $db->transStart();
         $db->table('users')->insert([
             'username'      => trim((string) $this->request->getPost('nis')),
-            'password_hash' => Accounts::hash('123'),
+            'password_hash' => Accounts::hash($pass),
             'role'          => 'murid',
             'is_active'     => 1,
         ]);
@@ -90,7 +91,7 @@ class Siswa extends BaseController
         }
         ActivityLog::record('tambah', 'siswa', $siswaId, 'Tambah siswa ' . $this->request->getPost('nama'));
 
-        return redirect()->to('siswa')->with('sukses', 'Siswa ditambahkan. Username: ' . $this->request->getPost('nis') . ', password awal: 123');
+        return redirect()->to('siswa')->with('sukses', 'Siswa ditambahkan. Username: ' . $this->request->getPost('nis') . ', password awal: ' . $pass);
     }
 
     public function edit(int $id)
