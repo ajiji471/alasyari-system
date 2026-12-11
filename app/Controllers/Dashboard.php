@@ -11,20 +11,6 @@ class Dashboard extends BaseController
 
         $tahun = $db->table('tahun_ajaran')->where('aktif', 1)->orderBy('id', 'desc')->get()->getRowArray();
 
-        $poin = function (int $siswaId) use ($db, $tahun): int {
-            if ($tahun === null) {
-                return 0;
-            }
-
-            return (int) ($db->table('point_log')
-                ->selectSum('nilai', 'total')
-                ->where('target_type', 'siswa')
-                ->where('target_id', $siswaId)
-                ->where('tahun_ajaran_id', $tahun['id'])
-                ->where('dibatalkan', 0)
-                ->get()->getRowArray()['total'] ?? 0);
-        };
-
         $data = [
             'nama'     => session()->get('nama'),
             'role'     => $role,
@@ -52,8 +38,11 @@ class Dashboard extends BaseController
                 ->orderBy('s.nama', 'asc')
                 ->get()->getResultArray();
 
+            $totals = $tahun === null ? [] : model(\App\Models\PoinModel::class)
+                ->totalPerSiswa(array_column($children, 'id'), (int) $tahun['id']);
+
             foreach ($children as &$child) {
-                $child['poin'] = $poin((int) $child['id']);
+                $child['poin'] = $totals[(int) $child['id']] ?? 0;
             }
             unset($child);
 
@@ -68,8 +57,10 @@ class Dashboard extends BaseController
                 ->get()->getRowArray();
 
             if ($self !== null) {
-                $self['poin']    = $poin((int) $self['id']);
-                $data['self']    = $self;
+                $totals = $tahun === null ? [] : model(\App\Models\PoinModel::class)
+                    ->totalPerSiswa([(int) $self['id']], (int) $tahun['id']);
+                $self['poin'] = $totals[(int) $self['id']] ?? 0;
+                $data['self'] = $self;
             }
         }
 

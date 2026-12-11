@@ -168,12 +168,26 @@ class Agenda extends BaseController
         $siswaNama = array_column($siswa, 'nama', 'id');
         $poinRows  = $db->table('point_log')->where('agenda_id', $id)->orderBy('id', 'asc')->get()->getResultArray();
         $points    = [];
+        $guruHadir = false;
+        $peduliDipakai = 0;
         foreach ($poinRows as $point) {
             $point['label'] = Poin::label($point['jenis']);
             $point['nama_target'] = $point['target_type'] === 'siswa'
                 ? ($siswaNama[$point['target_id']] ?? 'Siswa')
                 : $agenda['guru'];
             $points[] = $point;
+
+            if ($point['target_type'] !== 'guru') {
+                continue;
+            }
+            if ((int) $point['target_id'] !== (int) $agenda['guru_id'] || (int) $point['dibatalkan'] === 1) {
+                continue;
+            }
+            if ($point['jenis'] === 'guru_hadir') {
+                $guruHadir = true;
+            } elseif ($point['jenis'] === 'guru_peduli') {
+                $peduliDipakai++;
+            }
         }
 
         $summary = ['hadir' => 0, 'alpa' => 0, 'izin' => 0, 'sakit' => 0, 'bolos' => 0];
@@ -198,8 +212,8 @@ class Agenda extends BaseController
             'summary'       => $summary,
             'owner'         => $owner,
             'isAdmin'       => $role === 'admin',
-            'guruHadir'     => Poin::aktif($id, 'guru', (int) $agenda['guru_id'], 'guru_hadir') !== null,
-            'peduliDipakai' => Poin::hitungAktif($id, 'guru', (int) $agenda['guru_id'], 'guru_peduli'),
+            'guruHadir'     => $guruHadir,
+            'peduliDipakai' => $peduliDipakai,
             'peduliMaks'    => $maxPeduli,
             'nilai'         => $nilaiMap,
             'nilaiRata'     => $nilaiRata,
@@ -255,6 +269,26 @@ class Agenda extends BaseController
         $siswa   = array_column($db->table('siswa')->where(['kelas_id' => $agenda['kelas_id'], 'aktif' => 1])->get()->getResultArray(), null, 'id');
         $statuses = (array) $this->request->getPost('status');
 
+        // Prefetch data agenda sekali untuk menghindari query per-siswa di dalam loop.
+        $absensiSekarang = [];
+        foreach ($db->table('absensi_siswa')->where('agenda_id', $id)->get()->getResultArray() as $row) {
+            $absensiSekarang[(int) $row['siswa_id']] = $row;
+        }
+        $poinSekarang = model(\App\Models\PoinModel::class)->aktifUntukAgenda($id);
+
+        $hadirById = [];
+        $bolosById = [];
+        foreach ($poinSekarang as $point) {
+            if ($point['target_type'] !== 'siswa') {
+                continue;
+            }
+            if ($point['jenis'] === 'siswa_hadir') {
+                $hadirById[(int) $point['target_id']] = $point;
+            } elseif ($point['jenis'] === 'siswa_bolos') {
+                $bolosById[(int) $point['target_id']] = $point;
+            }
+        }
+
         $db->transStart();
         foreach ($statuses as $siswaId => $status) {
             $siswaId = (int) $siswaId;
@@ -263,18 +297,20 @@ class Agenda extends BaseController
                 continue;
             }
 
-            $existing = $db->table('absensi_siswa')->where(['agenda_id' => $id, 'siswa_id' => $siswaId])->get()->getRowArray();
+            $existing = $absensiSekarang[$siswaId] ?? null;
             if ($existing === null) {
                 $db->table('absensi_siswa')->insert([
                     'agenda_id' => $id,
                     'siswa_id'  => $siswaId,
                     'status'    => $status,
                 ]);
+                $absensiSekarang[$siswaId] = ['status' => $status];
             } else {
                 $db->table('absensi_siswa')->where('id', $existing['id'])->update(['status' => $status]);
+                $absensiSekarang[$siswaId]['status'] = $status;
             }
 
-            $this->selaraskanPoin($id, $siswaId, $status, (int) $tahun['id']);
+            $this->selaraskanPoin($id, $siswaId, $status, (int) $tahun['id'], $hadirById, $bolosById);
         }
         $db->transComplete();
 
@@ -289,11 +325,11 @@ class Agenda extends BaseController
         return redirect()->to('agenda/' . $id)->with('sukses', 'Absensi tersimpan.');
     }
 
-    private function selaraskanPoin(int $agendaId, int $siswaId, string $status, int $tahunId): void
+    private function selaraskanPoin(int $agendaId, int $siswaId, string $status, int $tahunId, array &$hadirById, array &$bolosById): void
     {
         $userId = (int) session()->get('user_id');
 
-        $hadir = Poin::aktif($agendaId, 'siswa', $siswaId, 'siswa_hadir');
+        $hadir = $hadirById[$siswaId] ?? null;
         if ($status === 'hadir') {
             if ($hadir === null && Poin::nilai('poin_siswa_hadir') !== 0) {
                 Poin::catat([
@@ -309,9 +345,10 @@ class Agenda extends BaseController
             }
         } elseif ($hadir !== null) {
             Poin::batalkan((int) $hadir['id'], $userId, 'Status absensi diubah');
+            unset($hadirById[$siswaId]);
         }
 
-        $bolos = Poin::aktif($agendaId, 'siswa', $siswaId, 'siswa_bolos');
+        $bolos = $bolosById[$siswaId] ?? null;
         if ($status === 'bolos') {
             if ($bolos === null && Poin::nilai('poin_siswa_bolos') !== 0) {
                 Poin::catat([
@@ -327,6 +364,7 @@ class Agenda extends BaseController
             }
         } elseif ($bolos !== null) {
             Poin::batalkan((int) $bolos['id'], $userId, 'Status absensi diubah');
+            unset($bolosById[$siswaId]);
         }
     }
 
