@@ -9,9 +9,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= base_url('assets/app.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/lib/aos.css') ?>">
 </head>
 <body class="flex min-h-screen items-center justify-center bg-surface px-4 font-sans text-ink">
-    <div class="w-full max-w-sm">
+    <div class="w-full max-w-sm" data-aos="fade-up" data-aos-duration="500">
         <div class="mb-8 flex items-center gap-3">
             <span class="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-turquoise-300 to-turquoise-600 font-display text-xl font-bold text-surface">A</span>
             <div>
@@ -63,6 +64,12 @@
 
         <p class="mt-6 text-center text-xs text-mist/35">Sistem informasi madrasah</p>
     </div>
+    <script src="<?= base_url('assets/lib/aos.js') ?>"></script>
+    <script>
+        if (window.AOS) {
+            AOS.init({ once: true, duration: 450 });
+        }
+    </script>
     <script>
         const toggle = document.getElementById('toggle-password');
         const input = document.getElementById('password');

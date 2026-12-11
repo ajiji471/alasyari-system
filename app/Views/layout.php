@@ -39,6 +39,7 @@ $initial = strtoupper(substr((string) session()->get('username'), 0, 1));
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..24,400,0,0&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= base_url('assets/app.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/lib/aos.css') ?>">
 </head>
 <body class="bg-surface font-sans text-ink">
 <div class="lg:grid lg:min-h-screen lg:grid-cols-[18rem_1fr]">
@@ -62,7 +63,7 @@ $initial = strtoupper(substr((string) session()->get('username'), 0, 1));
                 <?php foreach ($nav as $item): ?>
                     <?php $active = $seg === $item['seg']; ?>
                     <a href="<?= site_url($item['href']) ?>"
-                       class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition <?= $active ? 'bg-turquoise-500/15 text-turquoise-200' : 'text-mist/75 hover:bg-white/10 hover:text-mist' ?>">
+                       class="animate-nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium <?= $active ? 'bg-turquoise-500/15 text-turquoise-200' : 'text-mist/75 hover:bg-white/10 hover:text-mist' ?>">
                         <span class="material-symbols-rounded text-[20px] leading-none <?= $active ? 'text-turquoise-300' : 'text-mist/45' ?>" aria-hidden="true"><?= esc($item['icon']) ?></span>
                         <?= esc($item['label']) ?>
                     </a>
@@ -104,7 +105,7 @@ $initial = strtoupper(substr((string) session()->get('username'), 0, 1));
             </div>
         </header>
 
-        <main class="mx-auto w-full max-w-6xl flex-1 px-3.5 py-5 sm:px-6 sm:py-8 lg:px-8">
+        <main class="mx-auto w-full max-w-6xl flex-1 px-3.5 py-5 sm:px-6 sm:py-8 lg:px-8" data-aos="fade-up" data-aos-offset="0">
             <?= $this->renderSection('content') ?>
         </main>
 
@@ -113,6 +114,7 @@ $initial = strtoupper(substr((string) session()->get('username'), 0, 1));
         </footer>
     </div>
 </div>
+<script src="<?= base_url('assets/lib/aos.js') ?>"></script>
 <script>
     const btn = document.getElementById('menu-toggle');
     const sidebar = document.getElementById('sidebar');
@@ -122,7 +124,17 @@ $initial = strtoupper(substr((string) session()->get('username'), 0, 1));
             sidebar.classList.toggle('hidden', open);
             sidebar.classList.toggle('block', !open);
             btn.setAttribute('aria-expanded', String(!open));
+            if (!open) {
+                sidebar.classList.remove('animate-sidebar-in');
+                // restart the entrance animation on every open
+                void sidebar.offsetWidth;
+                sidebar.classList.add('animate-sidebar-in');
+            }
         });
+    }
+
+    if (window.AOS) {
+        AOS.init({ once: true, duration: 400, offset: 40 });
     }
 </script>
 </body>

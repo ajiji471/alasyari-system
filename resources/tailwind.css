@@ -97,6 +97,30 @@
   }
 }
 
+/* Custom entrance & hover animations (emitted verbatim) */
+@keyframes sidebar-in {
+  from {
+    transform: translateX(-100%);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-sidebar-in {
+  animation: sidebar-in 0.28s ease-out both;
+}
+
+.animate-nav-item {
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.animate-nav-item:hover {
+  transform: translateX(4px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
