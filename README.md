@@ -61,7 +61,7 @@ database.tests.port = 3306
 lalu impor `database/schema.sql` saja (data uji dikelola oleh suite test).
 
 Produksi: `CI_ENVIRONMENT = production`, `app.baseURL` sesuai domain, dan kredensial DB khusus
-(user `alasyari_app`, lihat `database/grants.sql`). `.env` tidak di-commit.
+(non-root; hak akses aplikasi juga dibatasi filter role di aplikasi). `.env` tidak di-commit.
 
 ### 2. Database
 
@@ -71,17 +71,11 @@ Buat database lalu impor berurutan:
 mysql -u root -e "CREATE DATABASE alasyari_system CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 mysql -u root alasyari_system < database/schema.sql
 mysql -u root alasyari_system < database/seed.sql
-mysql -u root alasyari_system < database/objects.sql
 ```
 
-`database/objects.sql` berisi objek database tersimpan (tahap pengembangan lanjutan). `database/grants.sql`
-dijalankan oleh admin DB (membuat user aplikasi + GRANT/REVOKE):
-
-```bash
-mysql -u root < database/grants.sql
-```
-
-> File SQL di `database/` dibuat bertahap sesuai fitur.
+> Syarat concept.md (validasi, agregat, audit, hak akses) diimplementasikan di
+> controller/model, bukan objek database tersimpan — lihat
+> `.doc/plan/plan-12-revisi-concept-controller.md`.
 
 ### 3. Jalankan
 

@@ -233,6 +233,7 @@ CREATE TABLE `nilai_harian` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_nilai_harian` (`agenda_id`,`siswa_id`),
   KEY `idx_nilai_siswa` (`siswa_id`),
+  KEY `idx_nilai_harian_laporan` (`agenda_id`,`siswa_id`,`nilai`),
   CONSTRAINT `fk_nilai_agenda` FOREIGN KEY (`agenda_id`) REFERENCES `agenda_kelas` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_nilai_siswa` FOREIGN KEY (`siswa_id`) REFERENCES `siswa` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `chk_nilai_range` CHECK (`nilai` >= 0 and `nilai` <= 100)
