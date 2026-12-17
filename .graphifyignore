@@ -1,0 +1,9 @@
+vendor/
+node_modules/
+.git/
+build/
+.env
+*.log
+# library JS ter-minify: menghasilkan banyak node noise berlabel pendek (_ , f , be)
+public/assets/lib/
+*.min.js
